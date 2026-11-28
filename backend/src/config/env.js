@@ -4,7 +4,7 @@ const { z } = require('zod');
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().default(5000),
-  CLIENT_URL: z.string().url(),
+  CLIENT_URL: z.string().min(1),
   DATABASE_URL: z.string().min(1),
   // Optional cap for the pg pool (the automated tests run against a single-connection in-process Postgres).
   DB_POOL_MAX: z.coerce.number().int().min(1).optional(),

@@ -3,10 +3,11 @@ const asyncHandler = require('../../utils/asyncHandler');
 const service = require('./auth.service');
 
 const COOKIE = 'refresh_token';
+const isProd = env.NODE_ENV === 'production' || process.env.COOKIE_SECURE === 'true';
 const cookieOpts = {
   httpOnly: true,
-  secure: env.NODE_ENV === 'production',
-  sameSite: 'lax',
+  secure: isProd,
+  sameSite: isProd ? 'none' : 'lax',
   path: '/api/v1/auth',
   maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
 };

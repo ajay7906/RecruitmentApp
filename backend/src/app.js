@@ -9,7 +9,40 @@ const { notFound, errorHandler } = require('./middlewares/errorHandler');
 const app = express();
 app.set('trust proxy', 1);
 app.use(helmet());
-app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+
+const configuredOrigins = (env.CLIENT_URL || '')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow non-browser requests (Postman, curl, server-to-server)
+    if (!origin) return callback(null, true);
+
+    const cleanOrigin = origin.replace(/\/$/, '');
+
+    const isAllowed =
+      configuredOrigins.includes(cleanOrigin) ||
+      configuredOrigins.includes('*') ||
+      cleanOrigin === 'http://localhost:5173' ||
+      cleanOrigin === 'http://localhost:3000' ||
+      cleanOrigin.endsWith('.run.app') ||
+      cleanOrigin.endsWith('.cloud.run');
+
+    if (isAllowed) {
+      return callback(null, true);
+    }
+
+    return callback(null, false);
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin'],
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 app.use(cookieParser());
 
